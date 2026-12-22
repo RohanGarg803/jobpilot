@@ -1,0 +1,15 @@
+<!doctype html><html><head><title>Job Application for Associate Software Engineer at Postman</title></head><body>
+<h1>Associate Software Engineer</h1><p>Bengaluru</p>
+<form id="application-form" onsubmit="event.preventDefault(); if(this.checkValidity()){document.body.innerHTML='<h1>Thank you for applying.</h1><p>Your application has been received.</p>'}">
+ <div class="field"><label for="first_name">First Name<span>*</span></label><input id="first_name" type="text" aria-required="true" required></div>
+ <div class="field"><label for="last_name">Last Name<span>*</span></label><input id="last_name" type="text" required></div>
+ <div class="field"><label for="email">Email<span>*</span></label><input id="email" type="text" required></div>
+ <div class="field"><label for="phone">Phone</label><input id="phone" type="tel"></div>
+ <div class="field"><label for="resume">Resume/CV<span>*</span></label><input id="resume" type="file" style="display:none" required></div>
+ <div class="field"><label for="question_1">LinkedIn Profile</label><input id="question_1" type="text"></div>
+ <div class="field"><label for="question_2">Will you now or in the future require visa sponsorship?<span>*</span></label>
+   <select id="question_2" required><option value="">Select...</option><option>Yes</option><option>No</option></select></div>
+ <div class="field"><label for="question_3">What is your expected stipend in INR per month?<span>*</span></label><input id="question_3" type="text" required></div>
+ <div class="field"><label for="question_4">Describe a project you are proud of<span>*</span></label><textarea id="question_4" required></textarea></div>
+ <button type="submit">Submit application</button>
+</form></body></html>

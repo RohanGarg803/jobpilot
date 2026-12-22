@@ -1,0 +1,74 @@
+# JobPilot settings. Lines marked ✏️ are yours to check.
+# ${NAME} pulls a value from an environment variable / GitHub secret, so private details stay out of the file.
+
+profile:
+  first_name: Rohan
+  last_name: Garg
+  email: ${MY_EMAIL}                       # kept in secure/private.yaml.gpg
+  phone: ${MY_PHONE}                       # kept in secure/private.yaml.gpg
+  linkedin: https://www.linkedin.com/in/rohan-garg-a0614831b
+  github: https://github.com/RohanGarg803
+  portfolio: https://github.com/RohanGarg803
+  current_company: Thapar Institute of Engineering and Technology (Student)
+  college: Thapar Institute of Engineering and Technology
+  degree: Bachelor of Engineering (B.E.)
+  major: Electronics and Computer Engineering
+  graduation_year: 2028
+  graduation_date: May 2028                # ✏️
+  cgpa: ""                                 # left blank on purpose: forms that require it come to you instead
+  city: Patiala, Punjab
+  country: India
+  pronouns: ""
+
+# Used for any "cover letter" / "why us" box. {company}, {role}, {skills} are filled in per job.
+cover_letter: |
+  Hi {company} team,
+
+  I'm a third-year Electronics and Computer Engineering student at Thapar Institute of Engineering and Technology
+  (graduating 2028) and I'd love to join as {role}. I've interned as an AI/ML intern at Data Harmony (training and
+  benchmarking models, feature engineering on large datasets) and as a web developer at InAmigos Foundation. My projects
+  include an NLP system that audits LLM-generated documents for hallucinated claims, a CNN with Grad-CAM for malaria
+  detection, and TaskZen, a Manifest V3 Chrome extension. I've worked hands-on with {skills}, and I'd be glad to bring
+  that to {company}.
+
+  Thank you for considering my application.
+  Rohan Garg
+
+filters:
+  job_types: [internship]          # ✏️ add fulltime for new-grad roles:  [internship, fulltime]
+  graduation_year: 2028            # skips postings that name other batches ("2025/2026 batch only")
+  max_years_experience: 1          # skips "2+ years of experience"
+  include_unspecified_level: false # true = also try plain "Software Engineer" posts that never state a level
+  allow_remote: true               # remote roles open to India/APAC/anywhere
+  extra_locations: []              # e.g. ["Singapore"]
+  min_match: 0.30                  # 0–1 resume match needed to apply (raise for fewer, better-fit applications)
+  exclude_keywords: ["US citizen", "security clearance", "PhD required"]
+  exclude_companies: []
+
+apply:
+  enabled: true                    # false = only notify you about matches, never apply
+  dry_run: false                   # true = fill forms and screenshot, never press submit (use for the first run)
+  daily_limit: 15                  # max applications per day
+  max_attempts: 3                  # per job, then it stays with you
+  retry_needs_you: true            # retry "needs you" jobs next run (e.g. after you add answers)
+  headless: true
+  sources: [greenhouse, lever, ashby]
+
+notify:
+  telegram:
+    bot_token: ${TELEGRAM_BOT_TOKEN}
+    chat_id: ${TELEGRAM_CHAT_ID}
+  email:                            # Gmail: use an App Password, not your normal password
+    smtp_host: smtp.gmail.com
+    smtp_port: 465
+    smtp_user: ${GMAIL_USER}
+    smtp_password: ${GMAIL_APP_PASSWORD}
+    to: ${GMAIL_USER}                 # digest goes to the same Gmail
+  summary_every_run: false          # true = message even when nothing new was found
+
+paths:
+  resume: resume.pdf               # decrypted from secure/resume.pdf.gpg at run time; never committed
+  answers: answers.yaml
+  companies: companies.yaml
+  database: data/jobpilot.db
+  screenshots: data/screens

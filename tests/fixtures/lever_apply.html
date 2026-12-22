@@ -1,0 +1,31 @@
+<!doctype html><html><head><title>CRED - Software Engineering Intern</title></head><body>
+<h2>Software Engineering Intern</h2>
+<form id="application-form" onsubmit="event.preventDefault(); if(document.querySelector('[name=resume]').files.length && this.checkValidity()){location.href='lever_thanks.html'}">
+ <div class="application-question resume"><div class="application-label">Resume/CV<span class="required">✱</span></div>
+   <input type="file" name="resume" id="resume-upload-input" required></div>
+ <ul>
+ <li class="application-question"><label><div class="application-label">Full name<span class="required">✱</span></div>
+   <div class="application-field"><input type="text" name="name" required></div></label></li>
+ <li class="application-question"><label><div class="application-label">Email<span class="required">✱</span></div>
+   <div class="application-field"><input type="email" name="email" required></div></label></li>
+ <li class="application-question"><label><div class="application-label">Phone</div>
+   <div class="application-field"><input type="text" name="phone"></div></label></li>
+ <li class="application-question"><label><div class="application-label">Current company</div>
+   <div class="application-field"><input type="text" name="org"></div></label></li>
+ <li class="application-question"><label><div class="application-label">LinkedIn URL</div>
+   <div class="application-field"><input type="text" name="urls[LinkedIn]"></div></label></li>
+ <li class="application-question"><label><div class="application-label">GitHub URL</div>
+   <div class="application-field"><input type="text" name="urls[GitHub]"></div></label></li>
+ </ul>
+ <div class="application-question custom-question"><div class="application-label">Are you currently enrolled in a degree program?<span class="required">✱</span></div>
+   <div class="application-field"><ul>
+    <li><label><input type="radio" name="cards[abc][field0]" value="Yes" required> Yes</label></li>
+    <li><label><input type="radio" name="cards[abc][field0]" value="No"> No</label></li></ul></div></div>
+ <div class="application-question custom-question"><div class="application-label">How did you hear about us?<span class="required">✱</span></div>
+   <div class="application-field"><select name="cards[abc][field1]" required>
+     <option value="">Select...</option><option>LinkedIn</option><option>Company careers page</option><option>Friend</option></select></div></div>
+ <div class="application-question"><div class="application-label">Additional information</div>
+   <textarea name="comments" placeholder="Add a cover letter or anything else you want to share."></textarea></div>
+ <div class="application-question"><label><input type="checkbox" name="consent" required> I agree to the privacy policy ✱</label></div>
+ <button type="submit" id="btn-submit">Submit application</button>
+</form></body></html>

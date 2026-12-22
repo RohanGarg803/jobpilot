@@ -1,0 +1,50 @@
+# Companies to watch, by job-board platform. The value is the board name from the careers URL:
+#   job-boards.greenhouse.io/<name>/...   or  boards.greenhouse.io/<name>   -> greenhouse
+#   jobs.lever.co/<name>/...                                                  -> lever
+#   jobs.ashbyhq.com/<name>/...                                               -> ashby
+# Checked 6 Dec 2026: every board below is live and has openings in India.
+# Find more with: python tools/discover.py <name> <name> ...   (or the 'Discover companies' workflow)
+
+greenhouse:
+  - hackerrank
+  - rubrik
+  - groww
+  - razorpaysoftwareprivatelimited
+  - databricks
+  - mongodb
+  - okta
+  - stripe
+  - inmobi
+  - cloudflare
+  - gitlab
+  - deepintent
+  - netskope
+  - elastic
+  - twilio
+  - sumologic
+  - glance
+  - airbnb
+  - coinbase
+  - togetherai
+  - turing
+  - samsara
+  - observeai
+  - druva
+  - figma
+  - scaleai
+
+lever:
+  - paytm
+  - meesho
+  - zeta
+  - mindtickle
+  - cred
+  - fampay
+
+ashby:
+  - sarvam
+  - spotdraft
+  - atlan
+  - anyscale
+  - notion
+  - zapier

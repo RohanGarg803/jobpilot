@@ -1,0 +1,8 @@
+# private: only the encrypted copies in secure/ are committed
+resume.pdf
+private.yaml
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env

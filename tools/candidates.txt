@@ -1,0 +1,15 @@
+# board names to try on Greenhouse, Lever and Ashby
+postman postmanlabs phonepe hackerrank druva rubrik databricks mongodb okta twilio samsara gitlab cloudflare elastic coinbase stripe airbnb
+razorpay razorpaysoftwareprivatelimited groww cred swiggy zeta paytm meesho fampay sarvam sarvamai cohere
+atlan chargebee freshworks browserstack hasura clevertap moengage whatfix darwinbox leena sprinto zluri rocketlane
+dunzo nykaa lenskart zomato urbancompany cars24 spinny acko godigit policybazaar pinelabs juspay setu khatabook
+vedantu physicswallah unacademy upgrad scaler turing deepintent mindtickle icertis nutanix cohesity netskope sumologic
+harness thoughtspot observeai yellowai haptik gupshup uniphore krutrim games24x7 winzo dream11 dreamsports glance inmobi
+sharechat mohalla dailyhunt zepto blinkit bharatpe sliceit jar jupiter niyo cashfree instamojo lambdatest testsigma
+appsmith tooljet posthog frappe zerodha smallcase upstox mpl plivo spotdraft rippling deel glean
+uber atlassian intuit adobe salesforce servicenow nvidia qualcomm walmart flipkart myntra oracle sap
+grammarly canva notion figma airtable miro zapier hubspot zendesk freshdesk sprinklr innovaccer
+ola olaelectric ather rapido porter shiprocket delhivery blackbuck rivigo udaan jumbotail ninjacart
+groq anyscale togetherai huggingface weightsandbiases scale scaleai
+navi indmoney kotak angelone dhan fyers stockgro
+practo pristyncare healthifyme cultfit innovaccer qure qureai sigtuple niramai

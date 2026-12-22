@@ -1,0 +1,58 @@
+# Answers to application questions. Each "q" is a regex matched (case-insensitive) against the question text;
+# the first match wins and beats the profile in config.yaml.
+# When a form asks something required that isn't here, JobPilot skips submitting and messages you the exact
+# question. Add a line for it and the next run retries.
+# Placeholders: {company} {role} {skills} and any profile key, e.g. {first_name}.
+
+answers:
+  # --- eligibility ---------------------------------------------------------------------------------------
+  - q: authori[sz]ed to work in india|legally (eligible|authori[sz]ed).*india|right to work in india
+    a: "Yes"
+  - q: require (visa )?sponsorship|need sponsorship|visa sponsorship
+    a: "No"
+  - q: (are you )?(at least|over) 18|18 years (of age|or older)
+    a: "Yes"                                   # ✏️
+  - q: currently (enrolled|pursuing|a student)|are you a student
+    a: "Yes"
+  - q: willing to relocate|open to relocat|relocation
+    a: "Yes"
+  - q: (on-?site|in[- ]office|hybrid|work from (the )?office)
+    a: "Yes"
+  - q: background (check|verification)
+    a: "Yes"
+
+  # --- experience / money -------------------------------------------------------------------------------
+  - q: (total |years of |how many years).*(experience)|experience \(in years\)
+    a: "0"
+  - q: notice period|how soon can you (join|start)|earliest (start|joining)|available to (start|join)|availability
+    a: "Available from May 2027"               # ✏️
+  - q: internship (duration|period)|duration of (the )?internship|how long .*intern
+    a: "2 months (May–July 2027); flexible"     # ✏️
+  - q: current (ctc|salary|compensation|stipend)
+    a: "0"
+  - q: expected (ctc|salary|compensation|stipend)|salary expectation|desired (salary|pay)
+    a: "As per company norms"                  # ✏️ numeric-only fields will come to you
+
+  # --- the usual extras ---------------------------------------------------------------------------------
+  - q: how did you (hear|find|learn|come across)|source of (application|referral)|where did you (see|find)
+    a: "Company careers page"
+  - q: (previously|ever) (worked|been employed|interned) (at|for|with)|former employee
+    a: "No"
+  - q: were you referred|do you have a referral|referred by (a|an) (current )?employee
+    a: "No"
+  - q: relatives?|family members? (working|employed)
+    a: "No"
+  - q: (whatsapp|sms|text message).*(consent|updates|opt)|opt[- ]in
+    a: "Yes"
+  - q: (portfolio|github|code samples)\b.*(link|url)
+    a: "https://github.com/RohanGarg803"
+
+  # --- voluntary self-identification (mostly US forms). ✏️ change if you prefer to answer ------------------
+  - q: \bgender\b|\bsex\b
+    a: "Decline to self-identify"
+  - q: race|ethnicity|hispanic|latino
+    a: "Decline to self-identify"
+  - q: veteran
+    a: "I don't wish to answer"
+  - q: disability
+    a: "I do not want to answer"
