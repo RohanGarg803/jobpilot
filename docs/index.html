@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobPilot · Dashboard</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23257de0'/><path d='M8 18l6-3 10-7-4 12-4-3-3 5z' fill='white'/></svg>">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f7f9; --surface-1: #ffffff; --surface-2: #f1f3f6; --line: #e3e6eb;
+    --text-primary: #191919; --text-secondary: #666666; --text-tertiary: #8a8f98;
+    --series-1: #257de0; --series-1-soft: #e6f0fc; --track: #e9edf2;
+    --good: #008a17; --good-soft: #e5f4e8; --warn: #b26b00; --warn-soft: #fdf1dc; --bad: #c62828;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+    --radius: 14px;
+    --font: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #111214; --surface-1: #191919; --surface-2: #222326; --line: #2d2f33;
+      --text-primary: #efefef; --text-secondary: #9c9c9c; --text-tertiary: #7b7f86;
+      --series-1: #338ced; --series-1-soft: #17283d; --track: #2a2d31;
+      --good: #0aac23; --good-soft: #13291a; --warn: #e0a030; --warn-soft: #33270f; --bad: #eb6263;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.5 var(--font); }
+  a { color: var(--series-1); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+  .hidden { display: none !important; }
+
+  /* header */
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: var(--series-1); display: grid; place-items: center; flex: none; }
+  .logo svg { width: 22px; height: 22px; }
+  .brand h1 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+  .brand .sub { color: var(--text-secondary); font-size: 13px; }
+  .spacer { flex: 1; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+          background: var(--surface-1); border: 1px solid var(--line); font-size: 13px; color: var(--text-secondary); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+  .dot.stale { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; font: 600 13.5px var(--font);
+         border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); cursor: pointer; }
+  .btn:hover { background: var(--surface-2); text-decoration: none; }
+  .btn.primary { background: var(--series-1); border-color: var(--series-1); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.06); }
+
+  /* cards */
+  .card { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .section { margin-top: 22px; }
+  .section-h { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; }
+  .section-h h2 { font-size: 15px; margin: 0; }
+  .section-h .meta { color: var(--text-tertiary); font-size: 13px; }
+
+  /* KPI tiles */
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .kpi { padding: 16px 18px; }
+  .kpi .label { color: var(--text-secondary); font-size: 13px; }
+  .kpi .value { font-size: 28px; font-weight: 650; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .hint { color: var(--text-tertiary); font-size: 12.5px; }
+  .kpi.attention .value { color: var(--warn); }
+  @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+
+  /* needs-you */
+  .needs { display: grid; gap: 10px; }
+  .need { padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center;
+          border-left: 4px solid var(--warn); }
+  .need .t { font-weight: 600; }
+  .need .why { color: var(--text-secondary); font-size: 13.5px; }
+  .need .act { grid-row: span 2; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.good { background: var(--good-soft); color: var(--good); }
+
+  /* table */
+  .toolbar { display: flex; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
+  .search { flex: 1; min-width: 200px; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--line);
+            background: var(--surface-2); color: var(--text-primary); font: 14px var(--font); }
+  .tabs { display: inline-flex; background: var(--surface-2); border-radius: 9px; padding: 3px; gap: 2px; }
+  .tab { border: 0; background: transparent; color: var(--text-secondary); font: 600 13px var(--font); padding: 6px 11px; border-radius: 7px; cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: var(--shadow); }
+  .tab .n { color: var(--text-tertiary); font-weight: 500; margin-left: 4px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 12px; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .04em; }
+  tr:last-child td { border-bottom: 0; }
+  td .role { font-weight: 600; }
+  td .co { color: var(--text-secondary); font-size: 13.5px; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text-secondary); font-size: 13.5px; }
+  .match { display: flex; align-items: center; gap: 8px; min-width: 110px; }
+  .match .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+  .match .bar i { display: block; height: 100%; border-radius: 3px; background: var(--series-1); }
+  .match span { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text-secondary); width: 34px; text-align: right; }
+  .empty { padding: 40px 20px; text-align: center; color: var(--text-secondary); }
+  .empty b { display: block; color: var(--text-primary); font-size: 16px; margin-bottom: 4px; }
+  .scroll { overflow-x: auto; }
+  @media (max-width: 760px) {
+    .hide-sm { display: none; }
+    th, td { padding: 10px 10px; }
+    td.num { white-space: normal; }
+    .match { min-width: 70px; }
+  }
+
+  /* charts */
+  .grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+  .chart { padding: 16px 18px 12px; position: relative; }
+  .chart h3 { margin: 0; font-size: 14px; }
+  .chart .meta { color: var(--text-tertiary); font-size: 12.5px; margin-bottom: 10px; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .axis { fill: var(--text-tertiary); font-size: 11px; font-family: var(--font); }
+  .gridline { stroke: var(--line); stroke-width: 1; }
+  .tip { position: absolute; pointer-events: none; background: var(--text-primary); color: var(--surface-1);
+         font-size: 12.5px; padding: 6px 9px; border-radius: 7px; white-space: nowrap; transform: translate(-50%, -110%); }
+  .hbar { display: grid; grid-template-columns: minmax(150px, 1.3fr) 1fr 44px; gap: 10px; align-items: center; padding: 5px 0; font-size: 13.5px; }
+  .hbar .lbl { color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hbar .track { height: 10px; border-radius: 5px; background: var(--track); overflow: hidden; }
+  .hbar .track i { display: block; height: 100%; background: var(--series-1); border-radius: 5px; }
+  .hbar .v { text-align: right; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  details.tv { margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
+  details.tv summary { cursor: pointer; }
+  details.tv table td, details.tv table th { padding: 4px 8px; }
+
+  /* lock screen */
+  .lock { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  .lock .card { width: 100%; max-width: 400px; padding: 28px; }
+  .lock h1 { font-size: 20px; margin: 16px 0 4px; }
+  .lock p { color: var(--text-secondary); margin: 0 0 18px; font-size: 14px; }
+  .field { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2);
+           color: var(--text-primary); font: 14px var(--mono); }
+  .field:focus, .search:focus { outline: 2px solid var(--series-1); outline-offset: 1px; }
+  .row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; gap: 12px; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-secondary); }
+  .err { color: var(--bad); font-size: 13.5px; margin-top: 10px; min-height: 20px; }
+  footer { margin-top: 30px; color: var(--text-tertiary); font-size: 12.5px; display: flex; gap: 6px 18px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<!-- ============ lock screen ============ -->
+<main id="lock" class="lock">
+  <form class="card" id="unlockForm" autocomplete="off">
+    <div class="logo"><svg viewBox="0 0 32 32"><path d="M6 18l7-3.5L25 6l-4.5 14-4.5-3.5-3.5 6z" fill="white"/></svg></div>
+    <h1>JobPilot dashboard</h1>
+    <p>The application log is encrypted. Enter the dashboard password (the <code>RESUME_KEY</code> secret) to open it.</p>
+    <input id="pw" class="field" type="password" placeholder="Password" aria-label="Password" autofocus>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="remember" checked> Remember on this device</label>
+      <button class="btn primary" type="submit" id="unlockBtn">Unlock</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</main>
+
+<!-- ============ dashboard ============ -->
+<div id="app" class="wrap hidden">
+  <header>
+    <div class="logo"><svg viewBox="0 0 32 32"><path d="M6 18l7-3.5L25 6l-4.5 14-4.5-3.5-3.5 6z" fill="white"/></svg></div>
+    <div class="brand"><h1>JobPilot</h1><div class="sub" id="who"></div></div>
+    <div class="spacer"></div>
+    <span class="pill"><span class="dot" id="statusDot"></span><span id="status"></span></span>
+    <a class="btn primary" id="runNow" target="_blank" rel="noopener">▶ Run now</a>
+    <button class="btn" id="lockBtn" title="Forget the password on this device">Lock</button>
+  </header>
+
+  <section class="kpis">
+    <div class="card kpi"><div class="label">Applied</div><div class="value" id="kApplied">0</div><div class="hint" id="kAppliedHint"></div></div>
+    <div class="card kpi" id="kNeedsTile"><div class="label">Needs you</div><div class="value" id="kNeeds">0</div><div class="hint">forms it couldn't finish</div></div>
+    <div class="card kpi"><div class="label">In queue</div><div class="value" id="kQueued">0</div><div class="hint">matched, applying next run</div></div>
+    <div class="card kpi"><div class="label">Openings checked</div><div class="value" id="kScanned">0</div><div class="hint" id="kScannedHint">last run</div></div>
+    <div class="card kpi"><div class="label">Companies watched</div><div class="value" id="kCompanies">0</div><div class="hint">Greenhouse · Lever · Ashby</div></div>
+  </section>
+
+  <section class="section hidden" id="needsSection">
+    <div class="section-h"><h2>Needs you</h2><span class="meta">Finish these by hand, or add the answer to <code>answers.yaml</code> and it retries</span></div>
+    <div class="needs" id="needs"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-h"><h2>Applications</h2><span class="meta" id="appsMeta"></span></div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="tabs" role="tablist" id="tabs">
+          <button class="tab" role="tab" data-k="applied" aria-selected="true">Applied<span class="n" id="nApplied"></span></button>
+          <button class="tab" role="tab" data-k="queued">Queued<span class="n" id="nQueued"></span></button>
+          <button class="tab" role="tab" data-k="recent_matches">Recent matches<span class="n" id="nRecent"></span></button>
+        </div>
+        <input class="search" id="search" type="search" placeholder="Search role, company, city…" aria-label="Search applications">
+      </div>
+      <div id="tableWrap" class="scroll"></div>
+    </div>
+  </section>
+
+  <section class="section grid2">
+    <div class="card chart" id="perDayCard">
+      <h3>Applications per day</h3>
+      <div class="meta">Last 30 days</div>
+      <div id="perDay"></div>
+      <div class="tip hidden" id="tip"></div>
+      <details class="tv"><summary>Show as table</summary><div id="perDayTable"></div></details>
+    </div>
+    <div class="card chart">
+      <h3>Why openings were skipped</h3>
+      <div class="meta" id="skipMeta"></div>
+      <div id="skips"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-h"><h2>Recent runs</h2><span class="meta">Every ~3 hours on GitHub Actions</span></div>
+    <div class="card scroll" id="runs"></div>
+  </section>
+
+  <footer>
+    <span id="settings"></span>
+    <span>Data is encrypted (AES-256-GCM) and only decrypted in this browser.</span>
+    <a id="repoLink" target="_blank" rel="noopener">Source on GitHub</a>
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = new Intl.NumberFormat("en-IN");
+const STORE = "jobpilot.pw";
+let DATA = null, TAB = "applied";
+
+// ---------- storage (may throw in some contexts) ----------
+const store = {
+  get() { try { return localStorage.getItem(STORE); } catch { return null; } },
+  set(v) { try { localStorage.setItem(STORE, v); } catch {} },
+  del() { try { localStorage.removeItem(STORE); } catch {} },
+};
+
+// ---------- decryption (matches jobpilot/dashboard.py) ----------
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function decrypt(blob, password) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(blob.salt), iterations: blob.iter },
+                                            base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(blob.iv) }, key, b64(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function loadBlob() {
+  const r = await fetch("data.enc.json?t=" + Date.now(), { cache: "no-store" });
+  if (!r.ok) throw new Error("no-data");
+  return r.json();
+}
+async function unlock(password, remember) {
+  const blob = await loadBlob();
+  DATA = await decrypt(blob, password);
+  if (remember) store.set(password);
+  $("lock").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  render();
+}
+
+$("unlockForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("err").textContent = ""; $("unlockBtn").disabled = true; $("unlockBtn").textContent = "Unlocking…";
+  try { await unlock($("pw").value.trim(), $("remember").checked); }
+  catch (err) { $("err").textContent = err.message === "no-data" ? "No data yet — the bot hasn't published a run." : "Wrong password."; }
+  finally { $("unlockBtn").disabled = false; $("unlockBtn").textContent = "Unlock"; }
+});
+$("lockBtn").addEventListener("click", () => { store.del(); location.reload(); });
+
+// ---------- time helpers ----------
+const ago = (iso) => {
+  if (!iso) return "—";
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.round(s / 60) + " min ago";
+  if (s < 86400) return Math.round(s / 3600) + " h ago";
+  return Math.round(s / 86400) + " d ago";
+};
+const fmtDate = (iso) => iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "—";
+
+// ---------- render ----------
+function render() {
+  const d = DATA, c = d.counts || {};
+  const lastRun = (d.runs && d.runs[0]) || null;
+  $("who").textContent = `Applying for ${d.name || "you"} · ${(d.filters?.job_types || []).join(" + ") || "internships"}`;
+  const runAt = lastRun?.at || d.generated_at;
+  const stale = (Date.now() - new Date(runAt).getTime()) > 7 * 3600e3;
+  $("status").textContent = `Last run ${ago(runAt)}`;
+  $("statusDot").classList.toggle("stale", stale);
+  $("runNow").href = `https://github.com/${d.repo}/actions/workflows/jobpilot.yml`;
+  $("repoLink").href = `https://github.com/${d.repo}`;
+
+  $("kApplied").textContent = nf.format(c.applied || 0);
+  const week = (d.applied_per_day || []).slice(-7).reduce((a, x) => a + x.n, 0);
+  $("kAppliedHint").textContent = `${week} in the last 7 days`;
+  $("kNeeds").textContent = nf.format(c.needs_you || 0);
+  $("kNeedsTile").classList.toggle("attention", (c.needs_you || 0) > 0);
+  $("kQueued").textContent = nf.format(c.queued || 0);
+  $("kScanned").textContent = nf.format(lastRun?.scanned || 0);
+  $("kScannedHint").textContent = lastRun ? `last run · ${nf.format(lastRun.new)} new` : "last run";
+  $("kCompanies").textContent = d.companies || 0;
+
+  // needs you
+  const needs = d.needs_you || [];
+  $("needsSection").classList.toggle("hidden", !needs.length);
+  $("needs").innerHTML = needs.map((j) => `
+    <div class="card need">
+      <div><span class="t">${esc(j.title)}</span> <span class="co" style="color:var(--text-secondary)">· ${esc(j.company)} · ${esc(j.location)}</span></div>
+      <a class="btn act" href="${esc(j.apply_url)}" target="_blank" rel="noopener">Apply ↗</a>
+      <div class="why"><span class="badge warn">⚠ Needs you</span> ${esc(j.reason)}</div>
+    </div>`).join("");
+
+  $("nApplied").textContent = (d.applied || []).length;
+  $("nQueued").textContent = (d.queued || []).length;
+  $("nRecent").textContent = (d.recent_matches || []).length;
+  renderTable();
+  renderPerDay();
+  renderSkips();
+  renderRuns();
+  const f = d.filters || {};
+  $("settings").textContent = `Filters: ${(f.job_types || []).join(", ")} · batch ${f.graduation_year ?? "any"} · min match ${Math.round((f.min_match || 0) * 100)}% · up to ${d.daily_limit} a day`;
+}
+
+function renderTable() {
+  const q = $("search").value.trim().toLowerCase();
+  const rows = (DATA[TAB] || []).filter((j) => !q || `${j.title} ${j.company} ${j.location}`.toLowerCase().includes(q));
+  const labels = { applied: "Applied", queued: "Found", recent_matches: "Found" };
+  $("appsMeta").textContent = { applied: "Submitted automatically", queued: "Matched, waiting for the next run (daily limit)", recent_matches: "Latest openings that passed the filters" }[TAB];
+  if (!rows.length) {
+    $("tableWrap").innerHTML = TAB === "applied" && !q
+      ? `<div class="empty"><b>No applications yet</b>It applies as soon as a matching internship is posted. Most summer internships in India go up from January.</div>`
+      : `<div class="empty">Nothing here${q ? " for “" + esc(q) + "”" : ""}.</div>`;
+    return;
+  }
+  $("tableWrap").innerHTML = `<table>
+    <thead><tr><th>Role</th><th class="hide-sm">Location</th><th>Match</th><th class="hide-sm">Status</th><th>${labels[TAB]}</th><th></th></tr></thead>
+    <tbody>${rows.map((j) => {
+      const pct = Math.round((j.score || 0) * 100);
+      const status = j.status === "applied" ? `<span class="badge good">✓ Applied</span>`
+                   : j.status === "needs_you" ? `<span class="badge warn">⚠ Needs you</span>`
+                   : `<span class="co">${esc(j.status)}</span>`;
+      const when = TAB === "applied" ? j.updated_at : j.first_seen;
+      return `<tr>
+        <td><div class="role">${esc(j.title)}</div><div class="co">${esc(j.company)}</div></td>
+        <td class="hide-sm co">${esc(j.location)}</td>
+        <td><div class="match" title="${pct}% resume match${j.matched_skills ? ": " + esc(j.matched_skills) : ""}"><div class="bar"><i style="width:${pct}%"></i></div><span>${pct}%</span></div></td>
+        <td class="hide-sm">${status}</td>
+        <td class="num">${fmtDate(when)}</td>
+        <td><a href="${esc(j.url)}" target="_blank" rel="noopener" aria-label="Open posting">↗</a></td>
+      </tr>`;
+    }).join("")}</tbody></table>`;
+}
+
+function renderPerDay() {
+  const pts = DATA.applied_per_day || [];
+  const W = 640, H = 190, padL = 28, padB = 24, padT = 10;
+  const max = Math.max(4, ...pts.map((p) => p.n));
+  const step = (W - padL) / pts.length, bw = Math.max(4, step - 4);
+  const y = (v) => H - padB - (v / max) * (H - padB - padT);
+  const ticks = [0, Math.round(max / 2), max];
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Applications per day, last 30 days">`;
+  for (const t of ticks) svg += `<line class="gridline" x1="${padL}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text class="axis" x="${padL - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  pts.forEach((p, i) => {
+    const x = padL + i * step + (step - bw) / 2, top = y(p.n), h = H - padB - top;
+    if (p.n > 0) {
+      const r = Math.min(4, bw / 2, h);  // rounded data end, square at the baseline
+      svg += `<path d="M${x},${H - padB} V${top + r} Q${x},${top} ${x + r},${top} H${x + bw - r} Q${x + bw},${top} ${x + bw},${top + r} V${H - padB} Z" fill="var(--series-1)"/>`;
+    }
+    svg += `<rect x="${padL + i * step}" y="${padT}" width="${step}" height="${H - padT - padB}" fill="transparent" data-i="${i}" class="hit"/>`;
+    const last = pts.length - 1;
+    if ((i % 7 === 0 && last - i >= 4) || i === last) {
+      const dt = new Date(p.date + "T00:00:00");
+      svg += `<text class="axis" x="${i === last ? x + bw : x + bw / 2}" y="${H - 6}" text-anchor="${i === last ? "end" : "middle"}">${i === last ? "Today" : dt.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</text>`;
+    }
+  });
+  svg += `</svg>`;
+  $("perDay").innerHTML = svg;
+  const tip = $("tip"), card = $("perDayCard");
+  $("perDay").querySelectorAll(".hit").forEach((el) => {
+    el.addEventListener("mouseenter", () => {
+      const p = pts[+el.dataset.i], r = el.getBoundingClientRect(), cr = card.getBoundingClientRect();
+      tip.textContent = `${new Date(p.date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })} · ${p.n} applied`;
+      tip.style.left = (r.left - cr.left + r.width / 2) + "px";
+      tip.style.top = (r.top - cr.top + 30) + "px";
+      tip.classList.remove("hidden");
+    });
+    el.addEventListener("mouseleave", () => tip.classList.add("hidden"));
+  });
+  $("perDayTable").innerHTML = `<table><tr><th>Date</th><th>Applied</th></tr>${pts.filter((p) => p.n).map((p) => `<tr><td>${p.date}</td><td>${p.n}</td></tr>`).join("") || `<tr><td colspan="2">No applications in the last 30 days.</td></tr>`}</table>`;
+}
+
+function renderSkips() {
+  const s = DATA.skip_reasons || [];
+  const total = s.reduce((a, [, n]) => a + n, 0);
+  $("skipMeta").textContent = `${nf.format(DATA.counts?.skipped || 0)} openings filtered out so far`;
+  const max = Math.max(1, ...s.map(([, n]) => n));
+  $("skips").innerHTML = s.map(([r, n]) => `
+    <div class="hbar" title="${esc(r)}: ${nf.format(n)}">
+      <span class="lbl">${esc(r.charAt(0).toUpperCase() + r.slice(1))}</span>
+      <span class="track"><i style="width:${(n / max) * 100}%"></i></span>
+      <span class="v">${n / total < 0.01 ? "<1" : Math.round((n / total) * 100)}%</span>
+    </div>`).join("") || `<div class="empty">Nothing skipped yet.</div>`;
+}
+
+function renderRuns() {
+  const r = (DATA.runs || []).slice(0, 10);
+  if (!r.length) { $("runs").innerHTML = `<div class="empty">No runs recorded yet.</div>`; return; }
+  $("runs").innerHTML = `<table><thead><tr><th>When</th><th>Checked</th><th>New</th><th class="hide-sm">Matched</th><th>Applied</th><th class="hide-sm">Needs you</th></tr></thead>
+    <tbody>${r.map((x) => `<tr><td class="num">${fmtDate(x.at)}</td><td class="num">${nf.format(x.scanned)}</td><td class="num">${nf.format(x.new)}</td>
+      <td class="num hide-sm">${x.matched}</td><td class="num">${x.applied ? `<b style="color:var(--good)">${x.applied}</b>` : 0}</td><td class="num hide-sm">${x.needs_you}</td></tr>`).join("")}</tbody></table>`;
+}
+
+$("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  TAB = b.dataset.k;
+  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t === b));
+  renderTable();
+});
+$("search").addEventListener("input", renderTable);
+
+// auto-unlock with a remembered password
+(async () => {
+  const pw = store.get();
+  if (!pw) return;
+  try { await unlock(pw, true); } catch { store.del(); }
+})();
+</script>
+</body>
+</html>

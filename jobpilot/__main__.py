@@ -5,7 +5,8 @@
   python -m jobpilot try <url>      fill one application form in a visible browser, without submitting
   python -m jobpilot status         what has been applied to / needs you
   python -m jobpilot verify         check every company in companies.yaml still has a live board
-  python -m jobpilot test-notify    send a test Telegram/email message
+  python -m jobpilot test-notify    send a test Telegram/WhatsApp/email message
+  python -m jobpilot dashboard      rebuild the encrypted data file for the dashboard website
 """
 from __future__ import annotations
 
@@ -112,11 +113,31 @@ def cmd_run(cfg, args):
     db, notifier = DB(cfg["paths"]["database"]), Notifier(cfg.get("notify", {}))
     s = scan(cfg, db)
     st = apply_queue(cfg, db, notifier, dry_run=args.dry_run)
+    db.record_run(s["scanned"], s["new"], s["matched"], st["applied"], st["needs_you"], st["failed"])
+    _export_dashboard(cfg, db)
     print(f"scanned {s['scanned']} · new {s['new']} · matched {s['matched']} · applied {st['applied']} · "
           f"needs you {st['needs_you']} · failed {st['failed']}")
     if s["matched"] or any(st.values()) or cfg.get("notify", {}).get("summary_every_run", False):
+        notifier.dashboard_url = cfg.get("dashboard_url", "")
         notifier.summary(s["scanned"], s["new"], s["matched"], st["applied"], st["needs_you"], st["failed"])
     notifier.flush()
+
+
+def _export_dashboard(cfg, db: DB):
+    password = os.environ.get("DASHBOARD_PASSWORD") or os.environ.get("RESUME_KEY")
+    if not password:
+        log.info("no DASHBOARD_PASSWORD/RESUME_KEY set; dashboard data not exported")
+        return
+    from .dashboard import export
+    export(cfg, db, password)
+
+
+def cmd_dashboard(cfg, args):
+    db = DB(cfg["paths"]["database"])
+    if not (os.environ.get("DASHBOARD_PASSWORD") or os.environ.get("RESUME_KEY")):
+        sys.exit("set DASHBOARD_PASSWORD (or RESUME_KEY) first")
+    _export_dashboard(cfg, db)
+    print("wrote docs/data.enc.json")
 
 
 def cmd_scan(cfg, args):
@@ -159,6 +180,7 @@ def cmd_test_notify(cfg, args):
     n = Notifier(cfg.get("notify", {}))
     if n.console_only:
         print("No Telegram or email configured — messages only print here.")
+    n._wa_buffer.append("👋 *JobPilot test*: WhatsApp alerts are working.")
     n.send("👋 <b>JobPilot test</b> — notifications are working.")
     n.flush()
 
@@ -172,14 +194,14 @@ def main(argv=None):
     sub.add_parser("scan")
     t = sub.add_parser("try"); t.add_argument("url"); t.add_argument("--submit", action="store_true")
     t.add_argument("--headless", action="store_true"); t.add_argument("--company"); t.add_argument("--role")
-    sub.add_parser("status"); sub.add_parser("verify"); sub.add_parser("test-notify")
+    sub.add_parser("status"); sub.add_parser("verify"); sub.add_parser("test-notify"); sub.add_parser("dashboard")
     args = p.parse_args(argv)
     quiet = bool(os.environ.get("GITHUB_ACTIONS")) and not args.verbose  # public logs: no job details
     logging.basicConfig(level=logging.DEBUG if args.verbose else (logging.WARNING if quiet else logging.INFO),
                         format="%(asctime)s %(levelname)-5s %(message)s", datefmt="%H:%M:%S")
     cfg = cfgmod.load(args.config)
     {"run": cmd_run, "scan": cmd_scan, "try": cmd_try, "status": cmd_status, "verify": cmd_verify,
-     "test-notify": cmd_test_notify}[args.cmd](cfg, args)
+     "test-notify": cmd_test_notify, "dashboard": cmd_dashboard}[args.cmd](cfg, args)
 
 
 if __name__ == "__main__":

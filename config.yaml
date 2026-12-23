@@ -54,7 +54,13 @@ apply:
   headless: true
   sources: [greenhouse, lever, ashby]
 
+# The dashboard website (GitHub Pages). Linked from WhatsApp/Telegram summaries.
+dashboard_url: https://rohangarg803.github.io/jobpilot/
+
 notify:
+  whatsapp:                         # free CallMeBot API: see README → WhatsApp alerts
+    phone: ${WHATSAPP_PHONE}
+    apikey: ${WHATSAPP_APIKEY}
   telegram:
     bot_token: ${TELEGRAM_BOT_TOKEN}
     chat_id: ${TELEGRAM_CHAT_ID}

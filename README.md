@@ -6,7 +6,7 @@ JobPilot runs every 3 hours for free on GitHub Actions. On each run it:
 2. **Filters** for fresher/intern CS roles in India or open to remote work from India. It drops senior roles, sales/ops titles, postings that ask for "2+ years", and postings meant for other batches ("2025/2026 batch only").
 3. **Matches** each posting against your resume (skills overlap + text similarity) and keeps the ones above `min_match`.
 4. **Applies** in a headless browser. It uploads `resume.pdf`, fills each field by reading its label, answers screening questions from `answers.yaml`, writes a short cover letter, and submits.
-5. **Notifies** you on Telegram right away, with a full-page screenshot of the filled form, and sends one email digest per run:
+5. **Notifies** you on WhatsApp and/or Telegram right away (Telegram includes a screenshot of the filled form), sends an optional email digest, and updates the dashboard website:
    - ✅ **Applied**: role, company, location, match %, link
    - 🙋 **Needs you**: the bot couldn't finish, for example a required question with no answer, a CAPTCHA, or an emailed verification code. The message gives the exact reason and the link to apply.
 
@@ -25,6 +25,24 @@ jobpilot/
 ```
 
 ---
+
+## Dashboard website
+
+**https://rohangarg803.github.io/jobpilot/** shows every application, the forms that need you, the queue, charts, and the recent runs. It updates after each run.
+
+The site is public, but its data file (`docs/data.enc.json`) is encrypted with AES-256-GCM. The page asks for the password, which is the same value as the `RESUME_KEY` secret, and decrypts the data in your browser. Tick "Remember on this device" so you only type it once per phone or laptop. **Run now** opens the GitHub page where you start a run.
+
+To turn the site on (one time): Repo → **Settings → Pages** → Source: *Deploy from a branch* → Branch **main**, folder **/docs** → Save.
+
+## WhatsApp alerts
+
+These use the free [CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/) API (personal use, text only):
+1. Open that page on your phone and add the CallMeBot number it shows to your contacts.
+2. Send it this WhatsApp message exactly: `I allow callmebot to send me messages`
+3. It replies with your **APIKEY**. If no reply comes within 2 minutes, try again after 24 hours.
+4. Add the repo secrets **`WHATSAPP_PHONE`** (e.g. `+919876543210`, the number that sent the message) and **`WHATSAPP_APIKEY`**.
+
+You get a WhatsApp message for every application (✅) and every form that needs you (🙋), plus a summary with the dashboard link. If more than 5 alerts come in one run, they arrive as one message.
 
 ## Your private files stay private
 
@@ -55,6 +73,7 @@ tools/seal.sh lock && git add secure && git commit -m "update resume" && git pus
    | `RESUME_KEY` | the key that unlocks `secure/` (required) |
    | `TELEGRAM_BOT_TOKEN` | from @BotFather: send `/newbot` |
    | `TELEGRAM_CHAT_ID` | message your bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `"chat":{"id": ...}` |
+   | `WHATSAPP_PHONE`, `WHATSAPP_APIKEY` | WhatsApp alerts (see above) |
    | `GMAIL_USER`, `GMAIL_APP_PASSWORD` | optional email digest (use a Gmail App Password) |
 
 2. Check the lines marked ✏️ in `config.yaml` and `answers.yaml`.

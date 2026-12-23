@@ -19,6 +19,10 @@ CREATE TABLE IF NOT EXISTS jobs (
     updated_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_status ON jobs(status);
+CREATE TABLE IF NOT EXISTS runs (
+    at TEXT PRIMARY KEY, scanned INTEGER, new INTEGER, matched INTEGER,
+    applied INTEGER, needs_you INTEGER, failed INTEGER
+);
 """
 
 
@@ -59,6 +63,11 @@ class DB:
         day = datetime.now(timezone.utc).date().isoformat()
         return self.conn.execute(
             "SELECT COUNT(*) FROM jobs WHERE status='applied' AND substr(updated_at,1,10)=?", (day,)).fetchone()[0]
+
+    def record_run(self, scanned: int, new: int, matched: int, applied: int, needs_you: int, failed: int):
+        self.conn.execute("INSERT OR REPLACE INTO runs VALUES (?,?,?,?,?,?,?)",
+                          (now(), scanned, new, matched, applied, needs_you, failed))
+        self.conn.commit()
 
     def counts(self) -> dict[str, int]:
         return {r[0]: r[1] for r in self.conn.execute("SELECT status, COUNT(*) FROM jobs GROUP BY status")}

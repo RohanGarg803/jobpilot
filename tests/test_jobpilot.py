@@ -190,3 +190,31 @@ def test_remote_us_roles_rejected():
     assert not filters.evaluate(j, FLT)[0]
     assert filters.evaluate(job("ML Intern", loc="Remote - APAC"), FLT)[0]
     assert not filters.evaluate(job("ML Intern", loc="Remote - USA"), FLT)[0]
+
+
+# --------------------------------------------------------------------------------------- dashboard + WhatsApp
+def test_dashboard_roundtrip(tmp_path):
+    import base64, json
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    from jobpilot.dashboard import encrypt
+    blob = encrypt({"hello": "world"}, "pw")
+    b = lambda k: base64.b64decode(blob[k])
+    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=b("salt"), iterations=blob["iter"]).derive(b"pw")
+    assert json.loads(AESGCM(key).decrypt(b("iv"), b("ct"), None)) == {"hello": "world"}
+
+
+def test_whatsapp_batches(monkeypatch):
+    from jobpilot import notify
+    sent = []
+    monkeypatch.setattr(notify.requests, "get", lambda url, params, timeout: sent.append(params) or type("R", (), {"ok": True, "text": "Message queued"})())
+    monkeypatch.setattr(notify.time, "sleep", lambda s: None)
+    n = notify.Notifier({"whatsapp": {"phone": "+91 98765 43210", "apikey": "123"}})
+    row = {"title": "ML Intern", "company": "Sarvam", "location": "Bengaluru", "url": "u", "apply_url": "a", "matched_skills": ""}
+    n.applied(row, 0.8, None); n.summary(10, 5, 1, 1, 0, 0); n.flush()
+    assert len(sent) == 2 and sent[0]["phone"] == "+919876543210" and "ML Intern" in sent[0]["text"]
+    for _ in range(8):
+        n.applied(row, 0.8, None)
+    n.flush()
+    assert len(sent) == 3  # more than 5 alerts fold into one message

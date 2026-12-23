@@ -5,6 +5,8 @@ import html
 import logging
 import mimetypes
 import os
+import re
+import time
 import smtplib
 import ssl
 from email.message import EmailMessage
@@ -22,23 +24,34 @@ class Notifier:
         self.tg_token = tg.get("bot_token") or ""
         self.tg_chat = str(tg.get("chat_id") or "")
         self.em = em if em.get("smtp_user") and em.get("smtp_password") and em.get("to") else None
-        self.console_only = not (self.tg_token and self.tg_chat) and not self.em
+        wa = cfg.get("whatsapp") or {}
+        self.wa_phone = re.sub(r"[^\d+]", "", str(wa.get("phone") or ""))
+        self.wa_key = str(wa.get("apikey") or "")
+        self.console_only = not (self.tg_token and self.tg_chat) and not self.em and not (self.wa_phone and self.wa_key)
+        self.dashboard_url = ""
         self._email_buffer: list[tuple[str, str | None]] = []
+        self._wa_buffer: list[str] = []
 
     # ------------------------------------------------------------- messages
     def applied(self, row, score: float, shot: str | None):
+        self._wa_buffer.append(f"✅ *Applied*: {row['title']}\n🏢 {row['company']} · 📍 {row['location'] or '—'}\n"
+                               f"🎯 Match {round(score * 100)}%\n🔗 {row['url']}")
         msg = (f"✅ <b>Applied</b>: {_e(row['title'])}\n🏢 {_e(row['company'])} · 📍 {_e(row['location'] or '—')}\n"
                f"🎯 Match {round(score * 100)}%" + (f" · {_e(row['matched_skills'])}" if row['matched_skills'] else "")
                + f"\n🔗 {row['url']}")
         self.send(msg, shot)
 
     def needs_you(self, row, reason: str, shot: str | None):
+        self._wa_buffer.append(f"🙋 *Needs you*: {row['title']} at {row['company']}\nWhy: {reason}\n👉 {row['apply_url']}")
         msg = (f"🙋 <b>Needs you</b>: {_e(row['title'])} at {_e(row['company'])}\n"
                f"Why: {_e(reason)}\n👉 Apply here: {row['apply_url']}\n"
                f"<i>Tip: add answers to answers.yaml and I'll retry next run.</i>")
         self.send(msg, shot)
 
     def summary(self, scanned: int, new: int, matched: int, applied: int, needs: int, failed: int):
+        self._wa_buffer.append(f"📋 *JobPilot*: scanned {scanned} openings, {matched} new matches\n"
+                               f"✅ {applied} applied · 🙋 {needs} need you"
+                               + (f"\n📊 {self.dashboard_url}" if self.dashboard_url else ""))
         self.send(f"📋 <b>JobPilot run</b>\nScanned {scanned} openings · {new} new · {matched} matched\n"
                   f"✅ {applied} applied · 🙋 {needs} need you · ❌ {failed} failed")
 
@@ -52,6 +65,28 @@ class Notifier:
             self._email_buffer.append((text_html, image))
 
     def flush(self):
+        self._flush_whatsapp()
+        self._flush_email()
+
+    def _flush_whatsapp(self):
+        """CallMeBot is a free shared service: send each alert, but fold big batches into one message."""
+        if not (self.wa_phone and self.wa_key) or not self._wa_buffer:
+            self._wa_buffer.clear()
+            return
+        msgs = self._wa_buffer if len(self._wa_buffer) <= 5 else ["\n\n".join(self._wa_buffer)[:3500]]
+        for i, text in enumerate(msgs):
+            if i:
+                time.sleep(4)
+            try:
+                r = requests.get("https://api.callmebot.com/whatsapp.php", timeout=40,
+                                 params={"phone": self.wa_phone, "apikey": self.wa_key, "text": text})
+                if not r.ok or "error" in r.text.lower()[:300]:
+                    log.error("whatsapp %s: %s", r.status_code, re.sub(r"<[^>]+>", " ", r.text)[:200])
+            except requests.RequestException as e:
+                log.error("whatsapp failed: %s", e)
+        self._wa_buffer.clear()
+
+    def _flush_email(self):
         """Email goes out once per run as a digest (one mail, not twenty)."""
         if not self.em or not self._email_buffer:
             return
@@ -101,5 +136,4 @@ def _e(s) -> str:
 
 
 def _plain(s: str) -> str:
-    import re
     return html.unescape(re.sub(r"<[^>]+>", "", s))
