@@ -18,7 +18,7 @@ import sys
 from . import config as cfgmod
 from .answers import Answerer
 from .db import DB
-from .filters import evaluate
+from .filters import INDIA, evaluate
 from .notify import Notifier
 from .resume import read_resume, score
 from .sources import fetch_all, verify
@@ -80,7 +80,9 @@ def apply_queue(cfg, db: DB, notifier: Notifier, dry_run: bool = False) -> dict:
         log.info("daily limit reached")
         return stats
     rows = db.queued(retry_needs_you=bool(a.get("retry_needs_you", True)), max_attempts=int(a.get("max_attempts", 3)))
-    rows = [r for r in rows if r["source"] in set(a.get("sources", ["greenhouse", "lever", "ashby"]))][:cap]
+    rows = [r for r in rows if r["source"] in set(a.get("sources", ["greenhouse", "lever", "ashby"]))]
+    # priority: internships in an Indian city first, then remote ones; best resume match first within each
+    rows = sorted(rows, key=lambda r: (not INDIA.search(r["location"] or ""), -(r["score"] or 0)))[:cap]
     if not rows:
         return stats
 
