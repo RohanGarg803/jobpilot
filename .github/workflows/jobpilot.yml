@@ -9,6 +9,10 @@ on:
         description: "Fill forms but don't submit"
         type: boolean
         default: false
+      test_alert:
+        description: "Only send a test WhatsApp/Telegram message (no job search)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write              # to save the (encrypted) application log back to the repo
@@ -50,8 +54,17 @@ jobs:
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
+      - name: Send a test alert
+        if: steps.unlock.outputs.ok == 'true' && inputs.test_alert
+        env:
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          WHATSAPP_APIKEY: ${{ secrets.WHATSAPP_APIKEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m jobpilot test-notify
+
       - name: Find jobs, apply, notify
-        if: steps.unlock.outputs.ok == 'true'
+        if: steps.unlock.outputs.ok == 'true' && !inputs.test_alert
         env:
           RESUME_KEY: ${{ secrets.RESUME_KEY }}          # also the dashboard password
           WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}

@@ -179,7 +179,10 @@ def cmd_verify(cfg, args):
 def cmd_test_notify(cfg, args):
     n = Notifier(cfg.get("notify", {}))
     if n.console_only:
-        print("No Telegram or email configured — messages only print here.")
+        print("No WhatsApp, Telegram or email configured: add the secrets first.")
+    else:
+        print("Sending test to:", ", ".join(x for x, on in (("WhatsApp", n.wa_phone and n.wa_key),
+              ("Telegram", n.tg_token and n.tg_chat), ("email", n.em)) if on))
     n._wa_buffer.append("👋 *JobPilot test*: WhatsApp alerts are working.")
     n.send("👋 <b>JobPilot test</b> — notifications are working.")
     n.flush()
