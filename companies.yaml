@@ -2,10 +2,13 @@
 #   job-boards.greenhouse.io/<name>/...   or  boards.greenhouse.io/<name>   -> greenhouse
 #   jobs.lever.co/<name>/...                                                  -> lever
 #   jobs.ashbyhq.com/<name>/...                                               -> ashby
-# Checked 6 Dec 2026: every board below is live and has openings in India.
+# Checked 6 and 23 Dec 2026: every board below is live and has openings in India.
 # Find more with: python tools/discover.py <name> <name> ...   (or the 'Discover companies' workflow)
 
 greenhouse:
+  - agoda
+  - chargepoint
+  - highradius
   - hackerrank
   - rubrik
   - groww
@@ -34,6 +37,8 @@ greenhouse:
   - scaleai
 
 lever:
+  - pocketfm
+  - hevodata
   - paytm
   - meesho
   - zeta
@@ -42,6 +47,8 @@ lever:
   - fampay
 
 ashby:
+  - signoz
+  - tekion
   - sarvam
   - spotdraft
   - atlan
